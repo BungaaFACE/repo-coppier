@@ -4,17 +4,19 @@ import requests
 
 
 class APIClient(ABC):
-    def __init__(self, token) -> None:
+    def __init__(self, token, timeout=3) -> None:
         self.token = token
         self.auth_header = {'Authorization': f'Bearer {self.token}'}
         self.user_name, self.user_id = self._get_user()
         self.projects_id = self._get_projects()
+        self.timeout = timeout
 
     def _get(self, url, headers={}, params={}, data={}):
         response = requests.get(url,
                                 headers=self.auth_header | headers,
                                 params=params,
-                                data=data)
+                                data=data,
+                                timeout=self.timeout)
         response.raise_for_status()
         return response.json()
 
@@ -23,7 +25,8 @@ class APIClient(ABC):
                                  headers=self.auth_header | headers,
                                  params=params,
                                  data=data,
-                                 json=json)
+                                 json=json,
+                                 timeout=self.timeout)
         response.raise_for_status()
         return response.json()
 
@@ -32,7 +35,8 @@ class APIClient(ABC):
                                 headers=self.auth_header | headers,
                                 params=params,
                                 data=data,
-                                json=json)
+                                json=json,
+                                timeout=self.timeout)
         response.raise_for_status()
         return response.json()
 
@@ -41,7 +45,8 @@ class APIClient(ABC):
                                   headers=self.auth_header | headers,
                                   params=params,
                                   data=data,
-                                  json=json)
+                                  json=json,
+                                  timeout=self.timeout)
         response.raise_for_status()
         return response.json()
 
@@ -50,7 +55,8 @@ class APIClient(ABC):
                                   headers=self.auth_header | headers,
                                   params=params,
                                   data=data,
-                                  json=json)
+                                  json=json,
+                                  timeout=self.timeout)
         response.raise_for_status()
         return response.json()
 
