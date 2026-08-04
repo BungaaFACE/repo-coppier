@@ -6,10 +6,10 @@ import requests
 class APIClient(ABC):
     def __init__(self, token, timeout=3) -> None:
         self.token = token
+        self.timeout = timeout
         self.auth_header = {'Authorization': f'Bearer {self.token}'}
         self.user_name, self.user_id = self._get_user()
         self.projects_id = self._get_projects()
-        self.timeout = timeout
 
     def _get(self, url, headers={}, params={}, data={}):
         response = requests.get(url,
