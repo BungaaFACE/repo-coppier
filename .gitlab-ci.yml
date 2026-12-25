@@ -28,7 +28,8 @@ deploy_repo_coppier:
     - mkdir -p ${DATA_PATH}/repo-coppier
     - cp ${repositories_json} ${DATA_PATH}/repo-coppier/repositories.json
     - if [ ! -f ${DATA_PATH}/repo-coppier/settings.json ]; then printf '%s\n' '{"sync_interval_minutes":2,"auto_sync":true,"force":false}' > ${DATA_PATH}/repo-coppier/settings.json; fi
-    - python3 -c "import json,os; json.dump({'github': os.environ.get('GITHUB_TOKEN',''), 'gitlab': os.environ.get('GITLAB_TOKEN','')}, open('${DATA_PATH}/repo-coppier/tokens.json','w'), indent=2); open('${DATA_PATH}/repo-coppier/tokens.json','a').write('\n')"
+    - |
+      python3 -c 'import json,os; json.dump({"github": os.environ.get("GITHUB_TOKEN",""), "gitlab": os.environ.get("GITLAB_TOKEN","")}, open("${DATA_PATH}/repo-coppier/tokens.json","w"), indent=2)'
   variables:
     COMPOSE_FILE_DIR: "deploy/"
     COMPOSE_FILE: "compose-repo-coppier.yaml"
