@@ -1,4 +1,4 @@
-from config import GITHUB_TOKEN
+from config import get_github_token
 from api_client import APIClient
 from datetime import datetime, UTC
 
@@ -7,7 +7,7 @@ class GithubClient(APIClient):
     def __init__(self):
         self.domain = 'github.com'
         self.api_url = 'https://api.github.com'
-        super().__init__(token=GITHUB_TOKEN)
+        super().__init__(token=get_github_token())
 
     @property
     def service(self):
@@ -18,10 +18,20 @@ class GithubClient(APIClient):
         return user['login'], user['id']
 
     def _get_projects(self):
-        projects = self._get(
-            url=f'{self.api_url}/user/repos'
-        )
-        return {project['name']: project['id'] for project in projects}
+        projects = {}
+        page = 1
+        while True:
+            batch = self._get(
+                url=f'{self.api_url}/user/repos',
+                params={'per_page': 100, 'page': page}
+            )
+            if not batch:
+                break
+            projects.update({project['name']: project['id'] for project in batch})
+            if len(batch) < 100:
+                break
+            page += 1
+        return projects
 
     def get_last_commit_date(self, repo):
         if repo in self.projects_id:

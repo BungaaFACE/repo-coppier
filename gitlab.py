@@ -1,4 +1,4 @@
-from config import GITLAB_TOKEN
+from config import get_gitlab_token
 from api_client import APIClient
 from datetime import datetime
 
@@ -7,7 +7,7 @@ class GitlabClient(APIClient):
     def __init__(self):
         self.domain = 'gitlab.com'
         self.api_url = 'https://gitlab.com/api/v4'
-        super().__init__(token=GITLAB_TOKEN)
+        super().__init__(token=get_gitlab_token())
 
     @property
     def service(self):
@@ -18,10 +18,20 @@ class GitlabClient(APIClient):
         return user['username'], user['id']
 
     def _get_projects(self):
-        projects = self._get(
-            url=f'{self.api_url}/users/{self.user_name}/projects'
-        )
-        return {project['name']: project['id'] for project in projects}
+        projects = {}
+        page = 1
+        while True:
+            batch = self._get(
+                url=f'{self.api_url}/users/{self.user_name}/projects',
+                params={'per_page': 100, 'page': page}
+            )
+            if not batch:
+                break
+            projects.update({project['name']: project['id'] for project in batch})
+            if len(batch) < 100:
+                break
+            page += 1
+        return projects
 
     def get_last_commit_date(self, repo):
         if repo in self.projects_id:

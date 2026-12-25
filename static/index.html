@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repo Coppier</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Home lab</p>
+        <h1>Repo Coppier</h1>
+        <p class="subtitle">Постоянная синхронизация репозиториев и управление настройками</p>
+      </div>
+      <div class="hero-status">
+        <span id="modeBadge" class="badge idle">ожидание</span>
+        <div class="hero-meta">
+          <div>Последний запуск: <strong id="lastRun">—</strong></div>
+          <div>Следующая синхронизация: <strong id="nextRun">—</strong></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <button id="syncBtn" class="btn primary">Синхронизировать сейчас</button>
+      <button id="statusBtn" class="btn">Обновить статусы</button>
+      <span id="actionMessage" class="muted"></span>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>Настройки</h2>
+          <span class="muted">Сохраняются в settings.json и применяются сразу</span>
+        </div>
+        <form id="settingsForm" class="form">
+          <label>
+            Интервал синхронизации, мин
+            <input id="intervalInput" name="sync_interval_minutes" type="number" min="1" max="1440" step="1" required>
+          </label>
+          <label class="switch-row">
+            <input id="autoSyncInput" name="auto_sync" type="checkbox">
+            Автоматическая синхронизация
+          </label>
+          <label class="switch-row">
+            <input id="forceInput" name="force" type="checkbox">
+            Force push при ошибке зеркала
+          </label>
+          <label>
+            GitHub API ключ
+            <input id="githubTokenInput" type="password" autocomplete="off" placeholder="оставьте пустым, чтобы не менять">
+            <span class="muted" id="githubTokenHint">ключ не задан</span>
+          </label>
+          <label>
+            GitLab API ключ
+            <input id="gitlabTokenInput" type="password" autocomplete="off" placeholder="оставьте пустым, чтобы не менять">
+            <span class="muted" id="gitlabTokenHint">ключ не задан</span>
+          </label>
+          <button type="submit" class="btn primary">Сохранить настройки</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head card-head-row">
+          <div>
+            <h2>Репозитории</h2>
+            <span class="muted" id="originHint">Связки источник → назначение</span>
+          </div>
+          <button id="reloadReposBtn" class="btn" type="button" title="Перечитать repositories.json">Обновить</button>
+        </div>
+        <form id="addRepoForm" class="add-form">
+          <label>
+            Источник
+            <select id="addOriginInput">
+              <option value="github">github</option>
+              <option value="gitlab">gitlab</option>
+            </select>
+          </label>
+          <label>
+            Назначение
+            <select id="addDestinationInput">
+              <option value="gitlab">gitlab</option>
+              <option value="github">github</option>
+            </select>
+          </label>
+          <label class="grow">
+            Репозиторий на источнике
+            <select id="repoSelectInput">
+              <option value="">Загрузка списка...</option>
+            </select>
+          </label>
+          <label class="grow">
+            Или имя / ссылка
+            <input id="repoNameInput" type="text" placeholder="если нет в списке">
+          </label>
+          <button type="submit" class="btn">Добавить</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Репозиторий</th>
+                <th>Источник</th>
+                <th>Назначение</th>
+                <th>Статус</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="reposBody">
+              <tr><td colspan="5" class="muted">Загрузка...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Журнал</h2>
+        <span id="lastError" class="error"></span>
+      </div>
+      <pre id="logs" class="logs">Пока нет записей</pre>
+    </section>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
